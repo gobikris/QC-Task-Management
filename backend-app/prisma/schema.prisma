@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  tasks     QcTask[]
+}
+
+model QcTask {
+  id             String            @id @default(uuid())
+  title          String
+  description    String?
+  status         TaskStatus        @default(PENDING)
+  assignedToId   String?
+  createdAt      DateTime          @default(now())
+  checklistItems QcChecklistItem[]
+  assignedTo     User?             @relation(fields: [assignedToId], references: [id])
+}
+
+model QcChecklistItem {
+  id        String      @id @default(uuid())
+  checkName String
+  status    CheckStatus @default(PENDING)
+  comment   String?
+  imageUrl  String?
+  taskId    String
+  task      QcTask      @relation(fields: [taskId], references: [id])
+}
+
+enum TaskStatus {
+  PENDING
+  ASSIGNED
+  COMPLETED
+}
+
+enum CheckStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
