@@ -18,27 +18,14 @@ import { Spinner } from "@/components/ui/spinner";
 import { UnifiedFilter } from "@/components/filters/UnifiedFilter";
 import { useFilter, useFilterState } from "@/hooks/useFilter";
 import { STATUS_OPTIONS } from "@/constants/status";
-
-interface ChecklistItem {
-  id: string;
-  title: string;
-  completed: boolean;
-}
-
-interface Task {
-  id: string;
-  title: string;
-  description?: string;
-  status: string;
-  checklistItems: ChecklistItem[];
-}
+import type { Task } from "@/services/taskApi";
+import { CircularProgress } from "@/components/CircularProgress";
 
 export default function TaskListPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
-  // Use the custom filter state hook
   const {
     searchTerm,
     setSearchTerm,
@@ -47,8 +34,15 @@ export default function TaskListPage() {
     filterOptions
   } = useFilterState();
 
-  // Use the custom filter hook to get filtered tasks
   const filteredTasks = useFilter(tasks, filterOptions);
+
+  const getProcessedCount = (task: Task) => {
+    return task.checklistItems.filter(item => item.status === "APPROVED" || item.status === "REJECTED").length;
+  };
+
+  const getRejectedCount = (task: Task) => {
+    return task.checklistItems.filter(item => item.status === "REJECTED").length;
+  };
 
   const fetchTasks = async () => {
     try {
@@ -66,7 +60,6 @@ export default function TaskListPage() {
   }, []);
 
   const handleTaskCreated = () => {
-    // Refresh the task list
     fetchTasks();
   };
 
@@ -107,62 +100,77 @@ export default function TaskListPage() {
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="overflow-x-auto">
             <Table className="min-w-full">
-              <TableHeader className="bg-gray-100 hidden md:table-header-group">
+              <TableHeader className="bg-gray-100">
                 <TableRow>
-                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base">Title</TableHead>
-                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base">Status</TableHead>
-                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base">Checklist Items</TableHead>
-                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base">Action</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Title</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Status</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Checklist Items</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Progress</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Created At</TableHead>
+                  <TableHead className="font-semibold text-gray-700 py-3 px-3 sm:py-4 sm:px-4 text-sm sm:text-base whitespace-nowrap">Action</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 {filteredTasks.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-6 sm:py-8 text-gray-500 text-sm sm:text-base">
+                    <TableCell colSpan={6} className="text-center py-6 sm:py-8 text-gray-500 text-sm sm:text-base">
                       No tasks found. {searchTerm || selectedStatus ? "Try adjusting your search or filter." : "Create a new task to get started."}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredTasks.map((task) => (
+                  filteredTasks.map((task: Task) => {
+                    const rejectedCount = getRejectedCount(task);
+                    const processedCount = getProcessedCount(task);
+                    const totalItems = task.checklistItems.length;
+
+                    let progressColor: "green" | "yellow" | "red" | "blue" = "blue";
+                    if (processedCount === 0) {
+                      progressColor = "blue";
+                    } else if (processedCount === totalItems && rejectedCount === 0) {
+                      progressColor = "green";
+                    } else if (processedCount === totalItems && rejectedCount > 0) {
+                      progressColor = "red";
+                    } else {
+                      progressColor = "yellow";
+                    }
+
+                    return (
                     <TableRow
                       key={task.id}
                       className="border-b hover:bg-gray-50 transition-colors"
                     >
-                      {/* Mobile view - collapsed card layout */}
-                      <TableCell className="md:hidden p-4">
-                        <div className="flex justify-between items-start gap-4">
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-medium text-gray-800 truncate mb-2">{task.title}</h3>
-                            <div className="flex items-center gap-2 mb-2">
-                              <span className="text-xs text-gray-500">Status:</span>
-                              <StatusBadge status={task.status} />
-                            </div>
-                            <div className="text-sm text-gray-600">
-                              {task.checklistItems.length} checklist items
-                            </div>
-                          </div>
-                          <div className="shrink-0">
-                            <Link to={`/task/${task.id}`}>
-                              <Button size="sm" variant="outline" className="text-xs whitespace-nowrap">
-                                View Details
-                              </Button>
-                            </Link>
-                          </div>
-                        </div>
-                      </TableCell>
-                      
-                      {/* Desktop view - table cells */}
-                      <TableCell className="hidden md:table-cell py-3 px-4 font-medium text-gray-800 text-sm">
+                      <TableCell className="py-3 px-4 font-medium text-gray-800 text-sm whitespace-nowrap">
                         {task.title}
                       </TableCell>
-                      <TableCell className="hidden md:table-cell py-3 px-4 text-sm">
+                      <TableCell className="py-3 px-4 text-sm whitespace-nowrap">
                         <StatusBadge status={task.status} />
                       </TableCell>
-                      <TableCell className="hidden md:table-cell py-3 px-4 text-gray-600 text-sm">
-                        {task.checklistItems.length} items
+                      <TableCell className="py-3 px-4 text-gray-600 text-sm whitespace-nowrap">
+                        {totalItems} items
                       </TableCell>
-                      <TableCell className="hidden md:table-cell py-3 px-4 text-sm">
+                      <TableCell className="py-3 px-4 text-sm whitespace-nowrap">
+                        {totalItems > 0 ? (
+                          <CircularProgress
+                            value={processedCount}
+                            total={totalItems}
+                            size={50}
+                            color={progressColor}
+                          />
+                        ) : (
+                          <span className="text-gray-400 text-sm">No items</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="py-3 px-4 text-gray-600 text-sm whitespace-nowrap">
+                        {task.createdAt ? new Date(task.createdAt).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        }) : '—'}
+                      </TableCell>
+                      <TableCell className="py-3 px-4 text-sm whitespace-nowrap">
                         <Link to={`/task/${task.id}`}>
                           <Button size="sm" variant="outline">
                             View Details
@@ -170,14 +178,14 @@ export default function TaskListPage() {
                         </Link>
                       </TableCell>
                     </TableRow>
-                  ))
+                  );
+                  })
                 )}
               </TableBody>
             </Table>
           </div>
         </div>
 
-        {/* Create Task Dialog */}
         <CreateTaskDialog
           open={createDialogOpen}
           onOpenChange={setCreateDialogOpen}

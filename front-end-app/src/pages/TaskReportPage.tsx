@@ -201,65 +201,65 @@ export default function TaskReportPage() {
   return (
     <div className="w-full max-w-full mx-auto space-y-6 print:space-y-4">
       {/* Header Section */}
-      <div className="flex items-start justify-between print:flex-col print:gap-4">
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2 print:text-2xl">{report.title}</h1>
-          <div className="flex items-center gap-4 text-sm text-gray-600">
-            <div>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 print:flex-col print:gap-4">
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 print:text-2xl break-words">{report.title}</h1>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-gray-600">
+            <div className="break-words">
               <span className="font-medium">Created:</span> {formatDate(report.createdAt)}
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-medium">Final Result:</span>
+              <span className="font-medium whitespace-nowrap">Result:</span>
               <StatusBadge status={report.finalResult} />
             </div>
           </div>
         </div>
-        <div className="flex gap-2 print:hidden">
-          <Button onClick={() => navigate(`/task/${id}`)} variant="outline">
+        <div className="flex gap-2 print:hidden shrink-0">
+          <Button onClick={() => navigate(`/task/${id}`)} variant="outline" size="sm">
             Back to Task
           </Button>
-          <Button onClick={handlePrint}>
+          <Button onClick={handlePrint} size="sm">
             <Printer className="size-4 mr-2" />
-            Print Report
+            Print
           </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print:grid-cols-4 print:gap-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 print:grid-cols-4 print:gap-2">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Total Items</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-gray-600">Total Items</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-gray-800">{report.summary.total}</div>
+            <div className="text-2xl sm:text-3xl font-bold text-gray-800">{report.summary.total}</div>
           </CardContent>
         </Card>
 
         <Card className="border-green-200 bg-green-50">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-green-700">Approved</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-green-700">Approved</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-700">{report.summary.approved}</div>
+            <div className="text-2xl sm:text-3xl font-bold text-green-700">{report.summary.approved}</div>
           </CardContent>
         </Card>
 
         <Card className="border-red-200 bg-red-50">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-red-700">Rejected</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-red-700">Rejected</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-red-700">{report.summary.rejected}</div>
+            <div className="text-2xl sm:text-3xl font-bold text-red-700">{report.summary.rejected}</div>
           </CardContent>
         </Card>
 
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-yellow-700">Pending</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-yellow-700">Pending</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-yellow-700">{report.summary.pending}</div>
+            <div className="text-2xl sm:text-3xl font-bold text-yellow-700">{report.summary.pending}</div>
           </CardContent>
         </Card>
       </div>
@@ -267,8 +267,8 @@ export default function TaskReportPage() {
       {/* Checklist Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Checklist Items</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-lg sm:text-xl">Checklist Items</CardTitle>
+          <CardDescription className="text-sm">
             Detailed breakdown of all quality control checks
           </CardDescription>
         </CardHeader>
@@ -282,40 +282,40 @@ export default function TaskReportPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-100 hover:bg-gray-100">
-                    <TableHead className="font-semibold text-gray-700 py-3 px-4">Check Name</TableHead>
-                    <TableHead className="font-semibold text-gray-700 py-3 px-4">Status</TableHead>
-                    <TableHead className="font-semibold text-gray-700 py-3 px-4">Comment</TableHead>
-                    <TableHead className="font-semibold text-gray-700 py-3 px-4 print:hidden">Image</TableHead>
+                    <TableHead className="font-semibold text-gray-700 py-3 px-4 whitespace-nowrap">Check Name</TableHead>
+                    <TableHead className="font-semibold text-gray-700 py-3 px-4 whitespace-nowrap">Status</TableHead>
+                    <TableHead className="font-semibold text-gray-700 py-3 px-4 whitespace-nowrap">Comment</TableHead>
+                    <TableHead className="font-semibold text-gray-700 py-3 px-4 whitespace-nowrap print:hidden">Image</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {report.checklistItems.map((item) => (
                     <TableRow key={item.id} className="border-b">
-                      <TableCell className="font-medium py-3 px-4">{item.checkName}</TableCell>
-                      <TableCell className="py-3 px-4">
+                      <TableCell className="font-medium py-3 px-4 whitespace-nowrap">{item.checkName}</TableCell>
+                      <TableCell className="py-3 px-4 whitespace-nowrap">
                         <StatusBadge status={item.status} />
                       </TableCell>
-                      <TableCell className="max-w-md py-3 px-4">
+                      <TableCell className="max-w-[200px] sm:max-w-md py-3 px-4">
                         {item.comment ? (
-                          <p className="text-sm text-gray-600">{item.comment}</p>
+                          <p className="text-sm text-gray-600 truncate" title={item.comment}>{item.comment}</p>
                         ) : (
                           <span className="text-sm text-gray-400">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="print:hidden py-3 px-4">
+                      <TableCell className="print:hidden py-3 px-4 whitespace-nowrap">
                         {item.imageUrl ? (
                           <div className="flex items-center gap-2">
                             <img
                               src={item.imageUrl}
                               alt={item.checkName}
-                              className="h-16 w-16 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity"
+                              className="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity"
                               onClick={() => window.open(item.imageUrl, "_blank")}
                             />
                             <a
                               href={item.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:underline text-sm"
+                              className="text-blue-600 hover:underline text-sm whitespace-nowrap"
                             >
                               View
                             </a>
